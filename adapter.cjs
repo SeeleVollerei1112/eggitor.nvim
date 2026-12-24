@@ -1,4 +1,4 @@
 const { DebugSession } = require('@vscode/debugadapter');
-const { LuaDebugSession } = require('./vendor/eggitor/lua_debug_session.js');
+const { debugSession } = require('./compat.cjs');
 
-DebugSession.run(LuaDebugSession);
+DebugSession.run(debugSession(require('./runtime.cjs').active(process.argv[2])));

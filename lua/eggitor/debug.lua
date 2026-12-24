@@ -23,10 +23,12 @@ function M.attach(workspace, argument)
     return
   end
 
+  local update = require("eggitor.update")
+  update.run("auto")
   dap.adapters["eggy-lua"] = {
     type = "executable",
     command = node,
-    args = { vim.fs.joinpath(bridge_dir, "adapter.cjs") },
+    args = { vim.fs.joinpath(bridge_dir, "adapter.cjs"), update.dir },
     options = { cwd = bridge_dir, detached = false },
   }
   dap.run({

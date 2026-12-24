@@ -35,18 +35,7 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.WebSocketHost = exports.ConnectionStatus = void 0;
 const ws_1 = __importStar(require("ws"));
-// Standalone Eggitor.nvim adapter. Reserve stdout for the Neovim message stream.
-const console = { log() {}, error() {} };
-class EventEmitter {
-    listeners = new Set();
-    event = (listener) => {
-        this.listeners.add(listener);
-        return { dispose: () => this.listeners.delete(listener) };
-    };
-    fire(value) {
-        for (const listener of this.listeners) listener(value);
-    }
-}
+const vscode = __importStar(require("vscode"));
 const crypto = __importStar(require("crypto"));
 var ConnectionStatus;
 (function (ConnectionStatus) {
@@ -63,14 +52,14 @@ class WebSocketHost {
     rpcTimeout = 30000; // 30秒超时
     clientCounter = 0; // 客户端计数器
     // 创建事件发射器
-    onMessageEmitter = new EventEmitter();
-    onStatusChangeEmitter = new EventEmitter();
-    onErrorEmitter = new EventEmitter();
-    onRpcEmitter = new EventEmitter();
-    onTraceEmitter = new EventEmitter();
-    onClientConnectedEmitter = new EventEmitter();
-    onClientDisconnectedEmitter = new EventEmitter();
-    onClientsChangedEmitter = new EventEmitter();
+    onMessageEmitter = new vscode.EventEmitter();
+    onStatusChangeEmitter = new vscode.EventEmitter();
+    onErrorEmitter = new vscode.EventEmitter();
+    onRpcEmitter = new vscode.EventEmitter();
+    onTraceEmitter = new vscode.EventEmitter();
+    onClientConnectedEmitter = new vscode.EventEmitter();
+    onClientDisconnectedEmitter = new vscode.EventEmitter();
+    onClientsChangedEmitter = new vscode.EventEmitter();
     // 公开的事件
     onMessage = this.onMessageEmitter.event;
     onStatusChange = this.onStatusChangeEmitter.event;
@@ -111,13 +100,13 @@ class WebSocketHost {
     /**
      * 启动WebSocket服务器
      */
-    start(serverPort, Server) {
+    start(serverPort) {
         if (this.wss) {
             this.stop();
         }
         this._setStatus(ConnectionStatus.DISCONNECTED);
         try {
-            this.wss = new Server({
+            this.wss = new ws_1.WebSocketServer({
                 port: serverPort
             });
             this.wss.on('headers', (headers, request) => {

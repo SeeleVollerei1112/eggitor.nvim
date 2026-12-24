@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-module.exports = function watchWorkspace(root, host, log) {
+module.exports = function watchWorkspace(root, host, log, version) {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'eggy.json'), 'utf8').replace(/^\uFEFF/, ''));
   const fileTypes = Array.isArray(config.fileTypes) ? config.fileTypes.filter((ext) => typeof ext === 'string' && ext) : ['.lua'];
   const filters = Array.isArray(config.excludePatterns) ? config.excludePatterns.filter((rule) => typeof rule === 'string' && rule) : [];
@@ -94,7 +94,7 @@ module.exports = function watchWorkspace(root, host, log) {
       clients.set(client.id, state);
       log(`正在同步 Lua 工作区  ${root}`, 'info', client.id);
       state.queue = call(state, 'on_workspace_connected', {
-        path: root, lua_root: root, vscode_dir: '', version: '0.3.13',
+        path: root, lua_root: root, vscode_dir: '', version,
         exclude_patterns: filters,
       }).then(() => {
         if (!present(state)) return false;

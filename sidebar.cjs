@@ -1,24 +1,15 @@
-const { WebSocketHost } = require('./vendor/eggitor/websocket_service.js');
+const { createHost } = require('./compat.cjs');
 const path = require('node:path');
 const { createInterface } = require('node:readline');
-const ws = require('ws');
 const watchWorkspace = require('./sync.cjs');
 
 let closing = false;
 const send = (event) => {
   if (!closing) process.stdout.write(`${JSON.stringify(event)}\n`);
 };
-const [port, workspace, transport] = process.argv.slice(2);
-
-class LoopbackServer extends ws.WebSocketServer {
-  constructor(options) {
-    super(transport ? { ...options, port: `\\\\.\\pipe\\eggitor-ws-${transport}` }
-      : { ...options, host: '127.0.0.1' });
-    this.once('listening', () => send({ type: 'listening', port: Number(port) }));
-  }
-}
-
-const host = new WebSocketHost(15000);
+const [port, workspace, transport, dataDir] = process.argv.slice(2);
+const runtime = require('./runtime.cjs').active(dataDir);
+const host = createHost(runtime, transport, () => send({ type: 'listening', port: Number(port) }));
 const tree = (client, section, items) => {
   if (Array.isArray(items)) send({ type: 'tree', client, section, items });
 };
@@ -59,7 +50,7 @@ let sync;
 function startSync(root) {
   if (sync || !root) return;
   try {
-    sync = watchWorkspace(path.resolve(root), host, log);
+    sync = watchWorkspace(path.resolve(root), host, log, runtime.version);
     for (const client of host.getClients()) sync.connect(client);
   } catch (error) {
     fail('sync', null, `无法启动 Lua 同步  ${error.message}`);
@@ -156,4 +147,4 @@ host.onStatusChange((status) => {
     setImmediate(() => input.close());
   }
 });
-if (!host.start(Number(port), LoopbackServer)) input.close();
+if (!host.start(Number(port))) input.close();

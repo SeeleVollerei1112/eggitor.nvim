@@ -1,6 +1,7 @@
 {
   "name": "eggitor-nvim-adapter",
   "private": true,
+  "scripts": { "test": "node --test test/update.test.cjs" },
   "dependencies": {
     "@vscode/debugadapter": "1.65.0",
     "ws": "8.23.2"

@@ -218,8 +218,10 @@ function M.start(session, cwd)
       end
     end)
   end
-  local argv = { node, vim.fs.joinpath(plugin_dir, "sidebar.cjs"), tostring(session.port), session.workspace or "" }
-  if session.pipe then table.insert(argv, session.pipe) end
+  local update = require("eggitor.update")
+  update.run("auto")
+  local argv = { node, vim.fs.joinpath(plugin_dir, "sidebar.cjs"), tostring(session.port), session.workspace or "",
+    session.pipe or "", update.dir }
   local ok, job = pcall(vim.system, argv, { stdin = true, stdout = on_output }, vim.schedule_wrap(function(result)
     local restarting = session.stopping
     session.job, session.stopping = nil, false

@@ -888,6 +888,11 @@ class LuaDebugSession extends debugadapter_1.LoggingDebugSession {
             this.log(`findBySuffixMatch: "${luaPath}" -> "${bestMatches[0]}" (matched ${bestMatchLen} segments)`);
             return bestMatches[0];
         }
+        // Multiple candidates with same match length — need user to choose.
+        // Use the async picker; for now return the first match and schedule the picker.
+        this.log(`findBySuffixMatch: "${luaPath}" has ${bestMatches.length} ambiguous matches (${bestMatchLen} segments), prompting user...`);
+        this.promptUserForPathChoice(luaPath, bestMatches);
+        // Return first match as interim (will be updated by user choice)
         return bestMatches[0];
     }
     /**
@@ -920,6 +925,34 @@ class LuaDebugSession extends debugadapter_1.LoggingDebugSession {
         }
         // Remove leading './' or '/'
         return query.replace(/^\.?\//, '');
+    }
+    /**
+     * Show a VS Code quick-pick dialog to let the user choose among ambiguous
+     * path matches.  The chosen result is cached so subsequent lookups are instant.
+     */
+    async promptUserForPathChoice(luaPath, candidates) {
+        // Import vscode dynamically to avoid bundling issues
+        let vscode;
+        try {
+            vscode = require('vscode');
+        }
+        catch {
+            // Not available (e.g. running outside VS Code) — just use first match
+            return;
+        }
+        const items = candidates.map(c => ({
+            label: path.basename(c),
+            description: c,
+            fullPath: c,
+        }));
+        const picked = await vscode.window.showQuickPick(items, {
+            placeHolder: `Multiple files match "${luaPath}" — please choose the correct source:`,
+            title: 'Ambiguous Lua Source Path',
+        });
+        if (picked) {
+            this.log(`promptUserForPathChoice: user chose "${picked.fullPath}" for "${luaPath}"`);
+            this.resolvedPathCache.set(luaPath, picked.fullPath);
+        }
     }
     /** Check if a file exists (cached-friendly). */
     fileExists(filePath) {

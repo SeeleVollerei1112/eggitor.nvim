@@ -105,6 +105,31 @@ rex.set("resume.trust.eggitor", {
 })
 ```
 
+## 更新和回滚
+
+用 `:Lazy update eggitor.nvim` 更新 Neovim 插件本身。蛋仔编辑器附带的通信和调试模块单独管理，无需安装 VS Code。
+
+| 命令 | 作用 |
+| --- | --- |
+| `:Eggitor version` | 查看已选版本、内置版本、上一版和本地 VSIX 版本。 |
+| `:Eggitor check` | 比较版本和两个模块的内容摘要，不运行安装包里的代码。 |
+| `:Eggitor update` | 从本地 VSIX 读取两个原始模块，在子进程中测试 WebSocket 和 DAP，成功后一起切换。 |
+| `:Eggitor rollback` | 离线测试并恢复上一次成功切换前的版本，仅保留一步回滚。 |
+
+每次启动 Neovim 后，首次打开侧栏、控制台或调试器会自动检查一次，只在发现更新时提示。默认从 `D:/FeverApps/party_pc/Documents/res/luac/eggitor.vsix` 读取。安装位置不同时，在配置中设置以下变量。
+
+```lua
+vim.g.eggitor_vsix = "E:/FeverApps/party_pc/Documents/res/luac/eggitor.vsix"
+-- vim.g.eggitor_auto_check = false
+-- vim.g.eggitor_auto_update = true
+```
+
+可选的 `vim.g.eggitor_auto_update = true` 会在自动检查时测试并安装更高版本。请先确认 VSIX 路径可信。同版本内容变化只提醒。回滚后自动检查会跳过刚撤回的包，仍可用 `:Eggitor update` 手动重装。关闭自动检查也会关闭自动安装。
+
+只使用可信的蛋仔编辑器安装包。更新会执行其中的 JavaScript。包名、版本和内容摘要检查无法证明发布者身份。检查和更新需要 Windows 自带的 `tar.exe` 和 Node.js 22+。支持三段数字版本，同版本内容变化也会提示，较旧的安装包不会自动降级。
+
+模块保存在 `stdpath("data")/eggitor/runtime.json`，同一 Neovim 配置下的地图共用。测试失败时保留原版本。切换只影响新启动的连接和调试进程，已有会话不会断开。保存工作并重启 Neovim 即可统一使用所选版本。
+
 ## 内置模块
 
 `vendor/eggitor/` 内置 Eggitor 0.3.13 的 WebSocket 模块、Lua 调试会话和 MIT 许可证。通信层使用本地事件适配，调试器对歧义路径沿用独立运行时的首个匹配。`@vscode/debugadapter` 是随插件安装的 Node.js 库。运行时无需 VS Code 或其扩展目录。

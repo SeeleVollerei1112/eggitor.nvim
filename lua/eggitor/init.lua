@@ -15,6 +15,8 @@ local actions = {
 }
 local targeted = { init = true, logs = true, play = true, status = true, stop = true }
 local subcommands = vim.tbl_keys(actions)
+local updates = { "version", "check", "update", "rollback" }
+vim.list_extend(subcommands, updates)
 table.insert(subcommands, "debug")
 table.insert(subcommands, "sidebar")
 table.insert(subcommands, "console")
@@ -114,7 +116,7 @@ end
 
 function M.run(opts)
   local verb, argument = vim.trim(opts.args):match("^(%S+)%s*(.*)$")
-  if not actions[verb] and verb ~= "debug" and verb ~= "sidebar" and verb ~= "console" then
+  if not vim.tbl_contains(subcommands, verb) then
     notify("可用命令  " .. table.concat(subcommands, "  "))
     return
   end
@@ -123,6 +125,10 @@ function M.run(opts)
     return
   end
 
+  if vim.tbl_contains(updates, verb) then
+    if argument ~= "" then return notify(verb .. " 无需额外参数", vim.log.levels.ERROR) end
+    return require("eggitor.update").run(verb)
+  end
   local root, cwd = workspace()
   cwd = root or cwd
   if verb == "debug" then
