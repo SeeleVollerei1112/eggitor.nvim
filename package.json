@@ -1,0 +1,8 @@
+{
+  "name": "eggitor-nvim-adapter",
+  "private": true,
+  "dependencies": {
+    "@vscode/debugadapter": "1.65.0",
+    "ws": "8.23.2"
+  }
+}
