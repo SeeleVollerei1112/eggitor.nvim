@@ -12,7 +12,7 @@
 return {
   "SeeleVollerei1112/eggitor.nvim",
   cmd = "Eggitor",
-  build = "npm ci --ignore-scripts --no-audit --no-fund",
+  build = "npm.cmd ci --ignore-scripts --no-audit --no-fund",
 }
 ```
 

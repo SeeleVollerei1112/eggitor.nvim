@@ -1,6 +1,6 @@
 local eggitor = {
   "SeeleVollerei1112/eggitor.nvim",
-  build = "npm ci --ignore-scripts --no-audit --no-fund",
+  build = "npm.cmd ci --ignore-scripts --no-audit --no-fund",
   cmd = "Eggitor",
   init = function(plugin)
     local token
